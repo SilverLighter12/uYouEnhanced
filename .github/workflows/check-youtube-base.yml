@@ -34,6 +34,7 @@ jobs:
 
           # Read the version explicitly stated in upstream's latest release notes.
           gh api repos/arichornlover/uYouEnhanced/releases/latest --jq '.body' > upstream-notes.md
+          gh api repos/arichornlover/uYouEnhanced/releases/latest --jq '.tag_name' > upstream-tag.txt
 
           # The existing draft release contains the user's actual decrypted IPA.
           gh release download youtube-base -R "$TARGET_REPOSITORY" \
@@ -56,6 +57,10 @@ jobs:
               upstream_notes, flags=re.IGNORECASE
           )
           required = match.group(1) if match else None
+          tag = Path('upstream-tag.txt').read_text().strip()
+          if required is None:
+              tag_match = re.fullmatch(r'v?(\d+(?:\.\d+){2,3})-\d+(?:\.\d+){1,3}', tag)
+              required = tag_match.group(1) if tag_match else None
 
           with ZipFile('YouTube.ipa') as ipa:
               app_plists = [name for name in ipa.namelist()

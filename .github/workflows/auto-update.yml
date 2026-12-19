@@ -89,9 +89,8 @@ jobs:
                 exit 1
               fi
               for path in "${CONFLICTS[@]}"; do
-                if [[ "$path" == .github/workflows/buildapp.yml ]]; then
-                  git checkout --ours -- "$path"
-                  git add -- "$path"
+                if [[ "$path" == .github/workflows/* ]]; then
+                  git restore --source=origin/main --staged --worktree -- "$path"
                 else
                   echo "::error::Upstream merge conflict needs manual resolution: $path"
                   exit 1
@@ -99,7 +98,7 @@ jobs:
               done
             fi
             # Restore the complete, user-customized workflow without altering it.
-            git restore --source=origin/main --staged --worktree -- .github/workflows/buildapp.yml
+            git restore --source=origin/main --staged --worktree -- .github/workflows
             if [[ -n "$(git ls-files -u)" ]]; then
               echo '::error::Unresolved merge conflicts. Nothing was published.'
               exit 1
